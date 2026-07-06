@@ -1,0 +1,7 @@
+*.pfx
+config.json
+.env
+.DS_Store
+.vscode/
+.idea/
+testResults.xml

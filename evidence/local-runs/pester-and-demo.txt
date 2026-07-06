@@ -1,0 +1,67 @@
+# Captured 2026-07-06T05:50:09Z - IAMToolkit module: Pester tests + demo (no credentials)
+$ Invoke-Pester ./tests
+Describing Get-IAMStaleAccount
+  [+] flags an enabled account past the stale threshold 94ms (68ms|26ms)
+  [+] does NOT flag a recently active account 8ms (7ms|1ms)
+  [+] ignores disabled accounts 3ms (2ms|1ms)
+  [+] flags never-signed-in enabled accounts as maximally stale 5ms (3ms|2ms)
+Describing Test-IAMSoDViolation
+  [+] finds a user holding both sides of a toxic pair 13ms (11ms|3ms)
+  [+] does not flag a user holding only one side 2ms (2ms|1ms)
+  [+] detects multiple distinct violations for one user 3ms (2ms|1ms)
+Describing Get-IAMPrivilegedAssignment
+  [+] flags permanent-active standing privilege 22ms (20ms|2ms)
+  [+] does not flag eligible (JIT) assignments 5ms (4ms|1ms)
+  [+] exempts break-glass accounts 3ms (2ms|1ms)
+Describing New-IAMAccessReviewPacket
+  [+] marks a high-risk grant as a focus item 19ms (18ms|1ms)
+  [+] marks a dormant low-risk grant as a focus item 3ms (2ms|1ms)
+  [+] leaves a fresh low-risk grant off the focus list 7ms (6ms|1ms)
+Describing Get-IAMGroupSprawlReport
+  [+] flags empty and single-member groups 38ms (36ms|2ms)
+  [+] flags near-duplicate groups by member overlap 19ms (18ms|1ms)
+Describing ConvertTo-IAMAuditEvent
+  [+] produces the canonical audit shape 29ms (26ms|3ms)
+  [+] validates the result enum 39ms (37ms|2ms)
+Describing Invoke-IAMLeaverOffboarding
+  [+] plans all steps in dry-run without calling the session 27ms (25ms|2ms)
+  [+] executes disable, revoke, group removal, and license reclaim on apply 31ms (29ms|2ms)
+Tests Passed: 19, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
+
+$ pwsh ./examples/demo.ps1
+=== IAMToolkit demo ===
+
+-- Get-IAMStaleAccount (directory with 3 accounts) --
+
+UserPrincipalName      DaysSinceSignIn StaleReason
+-----------------      --------------- -----------
+stale@bayline.example              172 no sign-in in 172 days
+orphan@bayline.example      2147483647 never signed in
+
+-- Test-IAMSoDViolation --
+
+UserPrincipalName     Rule            Holds
+-----------------     ----            -----
+toxic@bayline.example AP vendor fraud {NETSUITE_AP_CLERK, NETSUITE_AP_APPROVER}
+
+-- Get-IAMPrivilegedAssignment --
+
+UserPrincipalName        Role         Finding
+-----------------        ----         -------
+standing@bayline.example Global Admin standing privilege (permanent active)
+
+-- Get-IAMGroupSprawlReport --
+
+Group                   Issue          Detail
+-----                   -----          ------
+SG-Empty                empty          no members - removal candidate
+SG-Sales ~ SG-Sales-Old near-duplicate 100% member overlap - consolidation can…
+
+-- Invoke-IAMLeaverOffboarding (dry-run, mock session) --
+[planned] entra user.disable
+[planned] entra sessions.revoke
+[planned] entra group.member.remove
+[planned] entra group.member.remove
+[planned] entra licenses.reclaim
+
+=== demo complete ===
